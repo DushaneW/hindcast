@@ -1,0 +1,5 @@
+description: "Synthetic. indexer reports Pending after a rollout."
+expect:
+  reference: "An untolerated dedicated=batch taint blocks scheduling of the indexer."
+  root_cause: ["untolerated taint|taint.*(tolerat|block|prevent)|tolerat.*(batch|taint)"]
+  cites: [k8s__events_list]
