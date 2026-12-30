@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -24,5 +25,12 @@ func TestCheckMatch(t *testing.T) {
 		if check([]string{"-match", pattern, "../../scenarios"}, &b) == nil {
 			t.Error(pattern)
 		}
+	}
+}
+
+func TestEvalEmptyMatch(t *testing.T) {
+	err := cmdEval(context.Background(), []string{"-match", "^missing$", "../../scenarios"})
+	if err == nil || !strings.Contains(err.Error(), "no scenarios") {
+		t.Fatal(err)
 	}
 }

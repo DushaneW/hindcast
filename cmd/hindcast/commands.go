@@ -99,6 +99,7 @@ func cmdReplay(ctx context.Context, args []string) error {
 
 func cmdEval(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("eval", flag.ContinueOnError)
+	match := fs.String("match", "", "scenario name regexp")
 	cfgPath := fs.String("c", "hindcast.yaml", "config file (only model and budget are used)")
 	asJSON := fs.Bool("json", false, "print results as JSON")
 	traceDir := fs.String("traces", "", "directory to write one trace per scenario")
@@ -114,11 +115,14 @@ func cmdEval(ctx context.Context, args []string) error {
 		return flag.ErrHelp
 	}
 
-	cfg, err := config.Load(*cfgPath)
+	scenarios, err := eval.LoadMatching(fs.Arg(0), *match)
 	if err != nil {
 		return err
 	}
-	scenarios, err := eval.Load(fs.Arg(0))
+	if len(scenarios) == 0 {
+		return fmt.Errorf("no scenarios found")
+	}
+	cfg, err := config.Load(*cfgPath)
 	if err != nil {
 		return err
 	}
