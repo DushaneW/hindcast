@@ -22,3 +22,16 @@ func TestCompareCoverage(t *testing.T) {
 		t.Fatal(c, err)
 	}
 }
+
+func TestRegression(t *testing.T) {
+	for _, tc := range []struct {
+		from, to string
+		want     bool
+	}{
+		{"pass", "fail", true}, {"pass", "missing", true}, {"fail", "error", true}, {"error", "error", false}, {"missing", "fail", false}, {"fail", "pass", false},
+	} {
+		if (Change{Before: tc.from, After: tc.to}).Regression() != tc.want {
+			t.Error(tc)
+		}
+	}
+}

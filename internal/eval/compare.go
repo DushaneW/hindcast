@@ -61,3 +61,8 @@ func Compare(before, after []Result) ([]Change, error) {
 	sort.Slice(changes, func(i, j int) bool { return changes[i].Scenario < changes[j].Scenario })
 	return changes, nil
 }
+
+// Regression includes lost coverage and new execution errors.
+func (c Change) Regression() bool {
+	return c.After == "missing" || (c.Before == "pass" && c.After != "pass") || (c.After == "error" && c.Before != "error" && c.Before != "missing")
+}
