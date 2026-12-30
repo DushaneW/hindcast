@@ -154,6 +154,9 @@ func Read(r io.Reader) (*Trace, error) {
 			if rec.Call == nil {
 				return nil, fmt.Errorf("line %d: empty call", line)
 			}
+			if tr.Report != nil {
+				return nil, fmt.Errorf("line %d: call after report", line)
+			}
 			tr.Calls = append(tr.Calls, *rec.Call)
 		case "report":
 			if !sawHeader {

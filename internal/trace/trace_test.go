@@ -138,3 +138,12 @@ func TestRejectDuplicateReport(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestRejectLateCall(t *testing.T) {
+	_, err := Read(strings.NewReader(`{"type":"header","version":1,"alert":{}}
+{"type":"report","report":{}}
+{"type":"call","id":"c1"}`))
+	if err == nil || !strings.Contains(err.Error(), "call after report") {
+		t.Fatalf("got %v", err)
+	}
+}
