@@ -63,13 +63,22 @@ type Runner struct {
 
 // Load reads every scenario under dir, sorted by name.
 func Load(dir string) ([]*Scenario, error) {
+	return LoadMatching(dir, "")
+}
+
+// LoadMatching applies a name regexp before opening any scenario files.
+func LoadMatching(dir, pattern string) ([]*Scenario, error) {
+	re, err := regexp.Compile(pattern)
+	if err != nil {
+		return nil, fmt.Errorf("scenario filter: %w", err)
+	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	var out []*Scenario
 	for _, e := range entries {
-		if !e.IsDir() {
+		if !e.IsDir() || !re.MatchString(e.Name()) {
 			continue
 		}
 		s, err := loadScenario(filepath.Join(dir, e.Name()))

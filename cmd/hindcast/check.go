@@ -12,6 +12,7 @@ import (
 func cmdCheck(_ context.Context, args []string) error { return check(args, os.Stdout) }
 func check(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
+	match := fs.String("match", "", "scenario name regexp")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast check [flags] scenarios-dir"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -20,7 +21,7 @@ func check(args []string, out io.Writer) error {
 		fs.Usage()
 		return flag.ErrHelp
 	}
-	scenarios, err := eval.Load(fs.Arg(0))
+	scenarios, err := eval.LoadMatching(fs.Arg(0), *match)
 	if err != nil {
 		return err
 	}

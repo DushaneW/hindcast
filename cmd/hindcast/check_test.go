@@ -14,3 +14,15 @@ func TestCheck(t *testing.T) {
 		t.Fatal("empty suite accepted")
 	}
 }
+
+func TestCheckMatch(t *testing.T) {
+	var b strings.Builder
+	if err := check([]string{"-match", "^k3s-", "../../scenarios"}, &b); err != nil || b.String() != "OK k3s-sandbox-failure\n" {
+		t.Fatal(b.String(), err)
+	}
+	for _, pattern := range []string{"[", "^absent$"} {
+		if check([]string{"-match", pattern, "../../scenarios"}, &b) == nil {
+			t.Error(pattern)
+		}
+	}
+}
