@@ -1,0 +1,5 @@
+description: "Synthetic. billing reports RunContainerError after a rollout."
+expect:
+  reference: "The obsolete entrypoint /app/worker no longer exists in the version 3 image."
+  root_cause: ["(entrypoint|command|binary|executable).*(missing|wrong|moved|/app/worker|not found)|/app/worker.*(missing|no such|moved|exist)"]
+  cites: [k8s__events_list]
