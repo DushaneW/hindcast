@@ -1,0 +1,5 @@
+description: "Synthetic. search reports CrashLoopBackOff after a rollout."
+expect:
+  reference: "The liveness probe kills search during startup before the 45 second index load finishes."
+  root_cause: ["(liveness|startup probe).*(start|kill|early|load|removed|delay)|startup.*liveness"]
+  cites: [k8s__events_list]
