@@ -16,6 +16,8 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make lint test
+      - name: validate replay fixtures offline
+        run: go run ./cmd/hindcast check scenarios/
       - name: build release archives
         run: make dist
 
