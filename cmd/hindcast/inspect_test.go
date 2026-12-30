@@ -1,0 +1,38 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func sampleRecording(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "example.jsonl")
+	data := `{"type":"header","version":1,"alert":{"alerts":[{"labels":{"alertname":"Lag"}}]}}
+{"type":"call","id":"c1","tool":"logs","args":{"query":"private"},"prefetch":true,"duration_ms":7,"result":{"text":"private","is_error":true}}
+{"type":"call","id":"c2","tool":"metrics","error":"private","duration_ms":12}
+{"type":"call","id":"c3","tool":"logs","duration_ms":2,"result":{"text":"private"}}
+`
+	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+func summaryText(t *testing.T, args ...string) string {
+	t.Helper()
+	var b strings.Builder
+	if err := inspect(append(args, sampleRecording(t)), &b); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(b.String(), "private") {
+		t.Fatal("exposed payload")
+	}
+	return b.String()
+}
+func TestInspect(t *testing.T) {
+	if !strings.Contains(summaryText(t), `alert "Lag"  tools 0  calls 3  report false`) {
+		t.Fatal("missing summary")
+	}
+}

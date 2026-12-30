@@ -1,0 +1,44 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"github.com/DushaneW/Hindcast/internal/alert"
+	"github.com/DushaneW/Hindcast/internal/trace"
+	"io"
+	"os"
+)
+
+func cmdInspect(_ context.Context, args []string) error { return inspect(args, os.Stdout) }
+
+// Keep arguments, raw results and alert annotations out of the summary.
+type traceSummary struct {
+	Alert  string `json:"alert"`
+	Tools  int    `json:"tools"`
+	Calls  int    `json:"calls"`
+	Report bool   `json:"report"`
+}
+
+func inspect(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		fs.Usage()
+		return flag.ErrHelp
+	}
+	tr, err := trace.ReadFile(fs.Arg(0))
+	if err != nil {
+		return err
+	}
+	p, err := alert.Parse(tr.Header.Alert)
+	if err != nil {
+		return err
+	}
+	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Calls: len(tr.Calls), Report: tr.Report != nil}
+	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t\n", s.Alert, s.Tools, s.Calls, s.Report)
+	return err
+}

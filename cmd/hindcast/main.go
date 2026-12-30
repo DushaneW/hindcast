@@ -31,6 +31,7 @@ commands:
   replay       re-run a recorded investigation without live systems
   eval         replay a directory of scenarios and check the reports
   tools        list the tools the read-only policy offers and hides
+  inspect      summarize a trace without a model
   version      print the version
 
 Run "hindcast <command> -h" for flags.
@@ -50,6 +51,7 @@ func main() {
 		"replay":      cmdReplay,
 		"eval":        cmdEval,
 		"tools":       cmdTools,
+		"inspect":     cmdInspect,
 		"version": func(context.Context, []string) error {
 			fmt.Println(version)
 			return nil
