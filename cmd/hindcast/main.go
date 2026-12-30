@@ -33,6 +33,7 @@ commands:
   tools        list the tools the read-only policy offers and hides
   inspect      summarize a trace without a model
   check        validate scenarios offline
+  compare      compare two eval JSON files offline
   version      print the version
 
 Run "hindcast <command> -h" for flags.
@@ -54,6 +55,7 @@ func main() {
 		"tools":       cmdTools,
 		"inspect":     cmdInspect,
 		"check":       cmdCheck,
+		"compare":     cmdCompare,
 		"version": func(context.Context, []string) error {
 			fmt.Println(version)
 			return nil

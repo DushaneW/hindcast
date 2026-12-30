@@ -1,0 +1,28 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func compareExample(t *testing.T, args ...string) (string, error) {
+	t.Helper()
+	for _, data := range []string{`[{"scenario":"api","pass":true},{"scenario":"db","pass":true}]`, `[{"scenario":"db","pass":true},{"scenario":"api","pass":false}]`} {
+		path := filepath.Join(t.TempDir(), "results.json")
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		args = append(args, path)
+	}
+	var b strings.Builder
+	err := compare(args, &b)
+	return b.String(), err
+}
+func TestCompareFiles(t *testing.T) {
+	s, err := compareExample(t)
+	if err != nil || !strings.Contains(s, "pass -> fail") {
+		t.Fatal(s, err)
+	}
+}
