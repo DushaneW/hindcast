@@ -15,6 +15,7 @@ func cmdInspect(_ context.Context, args []string) error { return inspect(args, o
 
 // Keep arguments, raw results and alert annotations out of the summary.
 type traceSummary struct {
+	TotalMS  int64  `json:"sum_ms"`
 	Prefetch int64  `json:"prefetch"`
 	Failures int64  `json:"failures"`
 	Alert    string `json:"alert"`
@@ -44,6 +45,7 @@ func inspect(args []string, out io.Writer) error {
 	}
 	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Calls: len(tr.Calls), Report: tr.Report != nil}
 	for _, c := range tr.Calls {
+		s.TotalMS += c.DurationMS
 		if c.Prefetch {
 			s.Prefetch++
 		}
@@ -54,6 +56,6 @@ func inspect(args []string, out io.Writer) error {
 	if *asJSON {
 		return json.NewEncoder(out).Encode(s)
 	}
-	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t  failures %d  prefetch %d\n", s.Alert, s.Tools, s.Calls, s.Report, s.Failures, s.Prefetch)
+	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t  failures %d  prefetch %d  sum_ms %d\n", s.Alert, s.Tools, s.Calls, s.Report, s.Failures, s.Prefetch, s.TotalMS)
 	return err
 }

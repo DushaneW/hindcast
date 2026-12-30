@@ -56,3 +56,9 @@ func TestInspectPrefetch(t *testing.T) {
 		t.Fatal("bad prefetch")
 	}
 }
+
+func TestInspectTotalMS(t *testing.T) {
+	if !strings.Contains(summaryText(t), "sum_ms 21") {
+		t.Fatal("bad sum_ms")
+	}
+}
