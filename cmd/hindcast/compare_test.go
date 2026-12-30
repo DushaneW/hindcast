@@ -33,3 +33,10 @@ func TestCompareGate(t *testing.T) {
 		t.Fatal(s, err)
 	}
 }
+
+func TestCompareChanged(t *testing.T) {
+	s, err := compareExample(t, "-changed")
+	if err != nil || strings.Contains(s, "db") || !strings.Contains(s, "api") {
+		t.Fatal(s, err)
+	}
+}
