@@ -1,0 +1,5 @@
+description: "Synthetic. video reports Pending after a rollout."
+expect:
+  reference: "A stale node selector requires gpu-v1 after the GPU pool label changed to gpu-v2."
+  root_cause: ["(selector|affinity).*(stale|match|gpu-v1|label)|gpu-v1.*gpu-v2"]
+  cites: [k8s__events_list]
