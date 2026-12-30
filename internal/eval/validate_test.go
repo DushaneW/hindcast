@@ -43,3 +43,9 @@ func TestValidateTools(t *testing.T) {
 	s.trace.Calls[0].Tool = "metrics"
 	invalidScenario(t, s, "unknown tool")
 }
+
+func TestValidateIDs(t *testing.T) {
+	s := validScenario()
+	s.trace.Calls = append(s.trace.Calls, s.trace.Calls[0])
+	invalidScenario(t, s, "duplicate call ID")
+}

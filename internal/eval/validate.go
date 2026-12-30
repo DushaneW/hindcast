@@ -23,6 +23,13 @@ func (s *Scenario) Validate() error {
 		}
 		offered[spec.Name] = true
 	}
+	ids := map[string]bool{}
+	for _, c := range s.trace.Calls {
+		if strings.TrimSpace(c.ID) == "" || ids[c.ID] {
+			return fmt.Errorf("empty or duplicate call ID %q", c.ID)
+		}
+		ids[c.ID] = true
+	}
 	for _, c := range s.trace.Calls {
 		if !offered[c.Tool] {
 			return fmt.Errorf("call %s: unknown tool %q", c.ID, c.Tool)
