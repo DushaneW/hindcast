@@ -32,6 +32,7 @@ commands:
   eval         replay a directory of scenarios and check the reports
   tools        list the tools the read-only policy offers and hides
   inspect      summarize a trace without a model
+  check        validate scenarios offline
   version      print the version
 
 Run "hindcast <command> -h" for flags.
@@ -52,6 +53,7 @@ func main() {
 		"eval":        cmdEval,
 		"tools":       cmdTools,
 		"inspect":     cmdInspect,
+		"check":       cmdCheck,
 		"version": func(context.Context, []string) error {
 			fmt.Println(version)
 			return nil
