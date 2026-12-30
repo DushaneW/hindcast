@@ -16,11 +16,23 @@ func readResults(path string) ([]eval.Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	var rows []eval.Result
+	// Decode only the comparison fields. A missing pass must not look like a failure.
+	var rows []struct {
+		Scenario string `json:"scenario"`
+		Pass     *bool  `json:"pass"`
+		Error    string `json:"error"`
+	}
 	if err := json.Unmarshal(data, &rows); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	return rows, nil
+	results := make([]eval.Result, len(rows))
+	for i, row := range rows {
+		if row.Pass == nil || (*row.Pass && row.Error != "") {
+			return nil, fmt.Errorf("%s: invalid outcome in row %d", path, i+1)
+		}
+		results[i] = eval.Result{Scenario: row.Scenario, Pass: *row.Pass, Error: row.Error}
+	}
+	return results, nil
 }
 func compare(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("compare", flag.ContinueOnError)

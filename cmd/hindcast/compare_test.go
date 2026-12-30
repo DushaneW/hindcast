@@ -48,3 +48,15 @@ func TestCompareJSON(t *testing.T) {
 		t.Fatal(s, err)
 	}
 }
+
+func TestInvalidOutcomes(t *testing.T) {
+	for _, data := range []string{`[{"scenario":"api"}]`, `[{"scenario":"api","pass":true,"error":"offline"}]`, `[{"scenario":"api","pass":null}]`} {
+		path := filepath.Join(t.TempDir(), "results.json")
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readResults(path); err == nil {
+			t.Error(data)
+		}
+	}
+}
