@@ -21,6 +21,7 @@ func compareExample(t *testing.T, args ...string) (string, error) {
 	err := compare(args, &b)
 	return b.String(), err
 }
+
 func TestCompareFiles(t *testing.T) {
 	s, err := compareExample(t)
 	if err != nil || !strings.Contains(s, "pass -> fail") {

@@ -21,6 +21,7 @@ func sampleRecording(t *testing.T) string {
 	}
 	return path
 }
+
 func summaryText(t *testing.T, args ...string) string {
 	t.Helper()
 	var b strings.Builder
@@ -32,6 +33,7 @@ func summaryText(t *testing.T, args ...string) string {
 	}
 	return b.String()
 }
+
 func TestInspect(t *testing.T) {
 	if !strings.Contains(summaryText(t), `alert "Lag"  tools 0  calls 3  report false`) {
 		t.Fatal("missing summary")

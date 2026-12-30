@@ -21,6 +21,7 @@ func outcome(r Result) string {
 	}
 	return "fail"
 }
+
 func indexResults(rows []Result) (map[string]Result, error) {
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("empty results")

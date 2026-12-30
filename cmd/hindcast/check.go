@@ -4,12 +4,14 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"github.com/DushaneW/Hindcast/internal/eval"
 	"io"
 	"os"
+
+	"github.com/DushaneW/Hindcast/internal/eval"
 )
 
 func cmdCheck(_ context.Context, args []string) error { return check(args, os.Stdout) }
+
 func check(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	match := fs.String("match", "", "scenario name regexp")

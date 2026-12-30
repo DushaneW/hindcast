@@ -3,10 +3,11 @@ package eval
 import (
 	"bytes"
 	"fmt"
+	"strings"
+
 	"github.com/DushaneW/Hindcast/internal/alert"
 	"github.com/DushaneW/Hindcast/internal/investigate"
 	"github.com/DushaneW/Hindcast/internal/trace"
-	"strings"
 )
 
 // Validate checks replay prerequisites without contacting a model.

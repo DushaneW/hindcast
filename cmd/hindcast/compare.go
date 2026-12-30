@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/DushaneW/Hindcast/internal/eval"
 	"io"
 	"os"
+
+	"github.com/DushaneW/Hindcast/internal/eval"
 )
 
 func cmdCompare(_ context.Context, args []string) error { return compare(args, os.Stdout) }
+
 func readResults(path string) ([]eval.Result, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -34,6 +36,7 @@ func readResults(path string) ([]eval.Result, error) {
 	}
 	return results, nil
 }
+
 func compare(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("compare", flag.ContinueOnError)
 	gate := fs.Bool("fail-on-regression", false, "return status 1 for regressions")

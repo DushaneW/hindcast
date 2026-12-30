@@ -5,15 +5,15 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/DushaneW/Hindcast/internal/alert"
-	"github.com/DushaneW/Hindcast/internal/trace"
 	"io"
 	"os"
+
+	"github.com/DushaneW/Hindcast/internal/alert"
+	"github.com/DushaneW/Hindcast/internal/trace"
 )
 
 func cmdInspect(_ context.Context, args []string) error { return inspect(args, os.Stdin, os.Stdout) }
 
-// Keep arguments, raw results and alert annotations out of the summary.
 type callSummary struct {
 	ID         string `json:"id"`
 	Tool       string `json:"tool"`
@@ -21,6 +21,8 @@ type callSummary struct {
 	Failed     bool   `json:"failed"`
 	Prefetch   bool   `json:"prefetch"`
 }
+
+// Keep arguments, raw results and alert annotations out of the summary.
 type traceSummary struct {
 	Timeline []callSummary `json:"timeline,omitempty"`
 	TotalMS  int64         `json:"sum_ms"`

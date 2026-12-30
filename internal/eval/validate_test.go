@@ -1,11 +1,12 @@
 package eval
 
 import (
+	"strings"
+	"testing"
+
 	"github.com/DushaneW/Hindcast/internal/investigate"
 	"github.com/DushaneW/Hindcast/internal/tool"
 	"github.com/DushaneW/Hindcast/internal/trace"
-	"strings"
-	"testing"
 )
 
 func validScenario() *Scenario {
@@ -13,12 +14,14 @@ func validScenario() *Scenario {
 	s.Expect.RootCause = []string{"timeout"}
 	return s
 }
+
 func invalidScenario(t *testing.T, s *Scenario, want string) {
 	t.Helper()
 	if err := s.Validate(); err == nil || !strings.Contains(err.Error(), want) {
 		t.Fatalf("expected %q, got %v", want, err)
 	}
 }
+
 func TestValidateReplay(t *testing.T) {
 	s := validScenario()
 	if err := s.Validate(); err != nil {
@@ -27,6 +30,7 @@ func TestValidateReplay(t *testing.T) {
 	s.trace.Header.Alert = []byte("{}")
 	invalidScenario(t, s, "no alerts")
 }
+
 func TestValidateCorpus(t *testing.T) {
 	cases, err := Load("../../scenarios")
 	if err != nil {
