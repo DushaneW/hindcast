@@ -147,3 +147,11 @@ func TestRejectLateCall(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestCanonicalTrailingDelimiter(t *testing.T) {
+	for _, raw := range []string{"{}]", "{} }", "{} true"} {
+		if _, err := Canonical(json.RawMessage(raw)); err == nil {
+			t.Errorf("accepted %q", raw)
+		}
+	}
+}

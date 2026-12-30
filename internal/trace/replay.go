@@ -88,7 +88,7 @@ func Canonical(raw json.RawMessage) (string, error) {
 	if err := dec.Decode(&v); err != nil {
 		return "", err
 	}
-	if dec.More() {
+	if len(bytes.TrimSpace(raw[dec.InputOffset():])) != 0 {
 		return "", fmt.Errorf("trailing data after JSON value")
 	}
 	out, err := json.Marshal(v)
