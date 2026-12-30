@@ -103,3 +103,11 @@ func TestCanonical(t *testing.T) {
 		t.Error("trailing data should be rejected")
 	}
 }
+
+func TestRejectEmptyCall(t *testing.T) {
+	_, err := Read(strings.NewReader(`{"type":"header","version":1,"alert":{}}
+{"type":"call"}`))
+	if err == nil || !strings.Contains(err.Error(), "empty call") {
+		t.Fatalf("got %v", err)
+	}
+}

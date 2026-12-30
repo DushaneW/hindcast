@@ -151,6 +151,9 @@ func Read(r io.Reader) (*Trace, error) {
 			if !sawHeader {
 				return nil, fmt.Errorf("line %d: call before header", line)
 			}
+			if rec.Call == nil {
+				return nil, fmt.Errorf("line %d: empty call", line)
+			}
 			tr.Calls = append(tr.Calls, *rec.Call)
 		case "report":
 			tr.Report = rec.Report
