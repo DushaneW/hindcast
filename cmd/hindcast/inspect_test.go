@@ -83,3 +83,10 @@ func TestInspectTool(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+func TestInspectSlow(t *testing.T) {
+	s := summaryText(t, "-timeline", "-min-ms", "12")
+	if !strings.Contains(s, "calls 1 ") || strings.Contains(s, `"c3"`) {
+		t.Fatal(s)
+	}
+}

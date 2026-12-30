@@ -38,6 +38,7 @@ func inspect(args []string, out io.Writer) error {
 	timeline := fs.Bool("timeline", false, "include calls in record order")
 	failedOnly := fs.Bool("failed", false, "only include failed calls")
 	toolName := fs.String("tool", "", "only include calls to this exact tool")
+	minMS := fs.Int64("min-ms", 0, "minimum call duration in milliseconds")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -61,6 +62,9 @@ func inspect(args []string, out io.Writer) error {
 			continue
 		}
 		if *toolName != "" && c.Tool != *toolName {
+			continue
+		}
+		if c.DurationMS < *minMS {
 			continue
 		}
 		s.Calls++
