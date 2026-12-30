@@ -1,0 +1,5 @@
+description: "Synthetic. gateway reports Running 0/1 after a rollout."
+expect:
+  reference: "The readiness probe uses the old port 8080 while the server listens on 9090."
+  root_cause: ["(readiness|probe).*(port|8080|9090)|8080.*9090"]
+  cites: [k8s__events_list]
