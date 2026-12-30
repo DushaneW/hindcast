@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"github.com/DushaneW/Hindcast/internal/investigate"
 	"github.com/DushaneW/Hindcast/internal/tool"
 	"github.com/DushaneW/Hindcast/internal/trace"
 	"strings"
@@ -78,4 +79,22 @@ func TestValidateEmpty(t *testing.T) {
 	s := validScenario()
 	s.trace.Calls = nil
 	invalidScenario(t, s, "no recorded")
+}
+
+func TestCorpusReferences(t *testing.T) {
+	scenarios, err := Load("../../scenarios")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range scenarios {
+		if len(s.Expect.RootCause) == 0 || s.Expect.Reference == "" {
+			continue
+		}
+		if failures := s.matchRootCause(&investigate.Report{RootCause: s.Expect.Reference}); len(failures) > 0 {
+			t.Errorf("%s: %v", s.Name, failures)
+		}
+		if len(s.matchRootCause(&investigate.Report{RootCause: "unknown"})) == 0 {
+			t.Errorf("%s accepts unknown", s.Name)
+		}
+	}
 }
