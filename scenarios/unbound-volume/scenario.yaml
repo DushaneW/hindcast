@@ -1,0 +1,5 @@
+description: "Synthetic. archive reports Pending after a rollout."
+expect:
+  reference: "The missing storage class fast-ssd leaves the data volume claim unbound and blocks scheduling."
+  root_cause: ["(storage.?class|fast-ssd).*(missing|not found|absent|unavailable|unbound|removed)|(missing|removed|invalid).*storage.?class"]
+  cites: [k8s__events_list]
