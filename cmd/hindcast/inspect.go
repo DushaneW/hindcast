@@ -15,10 +15,11 @@ func cmdInspect(_ context.Context, args []string) error { return inspect(args, o
 
 // Keep arguments, raw results and alert annotations out of the summary.
 type traceSummary struct {
-	Alert  string `json:"alert"`
-	Tools  int    `json:"tools"`
-	Calls  int    `json:"calls"`
-	Report bool   `json:"report"`
+	Failures int64  `json:"failures"`
+	Alert    string `json:"alert"`
+	Tools    int    `json:"tools"`
+	Calls    int    `json:"calls"`
+	Report   bool   `json:"report"`
 }
 
 func inspect(args []string, out io.Writer) error {
@@ -41,9 +42,14 @@ func inspect(args []string, out io.Writer) error {
 		return err
 	}
 	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Calls: len(tr.Calls), Report: tr.Report != nil}
+	for _, c := range tr.Calls {
+		if c.Error != "" || c.Result.IsError {
+			s.Failures++
+		}
+	}
 	if *asJSON {
 		return json.NewEncoder(out).Encode(s)
 	}
-	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t\n", s.Alert, s.Tools, s.Calls, s.Report)
+	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t  failures %d\n", s.Alert, s.Tools, s.Calls, s.Report, s.Failures)
 	return err
 }

@@ -44,3 +44,9 @@ func TestInspectJSON(t *testing.T) {
 		t.Fatal(s, err)
 	}
 }
+
+func TestInspectFailures(t *testing.T) {
+	if !strings.Contains(summaryText(t), "failures 2") {
+		t.Fatal("bad failures")
+	}
+}
