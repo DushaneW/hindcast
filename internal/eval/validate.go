@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"bytes"
 	"fmt"
 	"github.com/DushaneW/Hindcast/internal/alert"
 	"github.com/DushaneW/Hindcast/internal/investigate"
@@ -31,6 +32,9 @@ func (s *Scenario) Validate() error {
 		}
 		if c.DurationMS < 0 {
 			return fmt.Errorf("call %s: negative duration", c.ID)
+		}
+		if raw := bytes.TrimSpace(c.Args); len(raw) > 0 && raw[0] != '{' {
+			return fmt.Errorf("call %s: arguments must be an object", c.ID)
 		}
 		ids[c.ID] = true
 		recorded[c.Tool] = true

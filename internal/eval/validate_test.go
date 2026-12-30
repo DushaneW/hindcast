@@ -61,3 +61,9 @@ func TestValidateDuration(t *testing.T) {
 	s.trace.Calls[0].DurationMS = -1
 	invalidScenario(t, s, "negative duration")
 }
+
+func TestValidateArgs(t *testing.T) {
+	s := validScenario()
+	s.trace.Calls[0].Args = []byte("[]")
+	invalidScenario(t, s, "arguments must")
+}
