@@ -15,3 +15,10 @@ func TestCompare(t *testing.T) {
 		}
 	}
 }
+
+func TestCompareCoverage(t *testing.T) {
+	c, err := Compare([]Result{{Scenario: "a"}}, []Result{{Scenario: "b"}})
+	if err != nil || len(c) != 2 || c[0].After != "missing" || c[1].Before != "missing" {
+		t.Fatal(c, err)
+	}
+}

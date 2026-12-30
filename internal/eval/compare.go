@@ -47,14 +47,16 @@ func Compare(before, after []Result) ([]Change, error) {
 	}
 	var changes []Change
 	for name, old := range a {
-		next, ok := b[name]
-		if !ok {
-			return nil, fmt.Errorf("scenario sets differ")
+		change := Change{Scenario: name, Before: outcome(old), After: "missing"}
+		if next, ok := b[name]; ok {
+			change.After = outcome(next)
 		}
-		changes = append(changes, Change{Scenario: name, Before: outcome(old), After: outcome(next)})
+		changes = append(changes, change)
 	}
-	if len(a) != len(b) {
-		return nil, fmt.Errorf("scenario sets differ")
+	for name, next := range b {
+		if _, ok := a[name]; !ok {
+			changes = append(changes, Change{Scenario: name, Before: "missing", After: outcome(next)})
+		}
 	}
 	sort.Slice(changes, func(i, j int) bool { return changes[i].Scenario < changes[j].Scenario })
 	return changes, nil
