@@ -67,3 +67,9 @@ func TestValidateArgs(t *testing.T) {
 	s.trace.Calls[0].Args = []byte("[]")
 	invalidScenario(t, s, "arguments must")
 }
+
+func TestValidatePatterns(t *testing.T) {
+	s := validScenario()
+	s.Expect.RootCause = []string{" "}
+	invalidScenario(t, s, "blank root")
+}

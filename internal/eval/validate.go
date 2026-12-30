@@ -49,6 +49,11 @@ func (s *Scenario) Validate() error {
 			return fmt.Errorf("expected citation lacks recording: %q", name)
 		}
 	}
+	for _, pattern := range s.Expect.RootCause {
+		if strings.TrimSpace(pattern) == "" {
+			return fmt.Errorf("blank root cause pattern")
+		}
+	}
 	if _, err := trace.NewReplayer(s.trace); err != nil {
 		return err
 	}
