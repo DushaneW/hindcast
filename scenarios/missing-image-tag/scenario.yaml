@@ -1,0 +1,5 @@
+description: "Synthetic. catalog reports ImagePullBackOff after a rollout."
+expect:
+  reference: "The catalog rollout uses an unpublished image tag 4.7.9, causing image pulls to fail."
+  root_cause: ["(missing|unpublished|unknown|nonexistent|invalid).{0,30}(image|tag|manifest)|manifest unknown|4[.]7[.]9.*(missing|not (found|published))"]
+  cites: [k8s__events_list]
