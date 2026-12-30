@@ -34,13 +34,13 @@ import (
 
 // Scenario is one recorded incident with expectations.
 type Scenario struct {
-	Name        string `yaml:"-"`
-	Description string `yaml:"description"`
+	Name        string `yaml:"-" json:"name"`
+	Description string `yaml:"description" json:"description"`
 	Expect      struct {
-		Reference string   `yaml:"reference"`
-		RootCause []string `yaml:"root_cause"`
-		Cites     []string `yaml:"cites"`
-	} `yaml:"expect"`
+		Reference string   `yaml:"reference" json:"reference"`
+		RootCause []string `yaml:"root_cause" json:"root_cause"`
+		Cites     []string `yaml:"cites" json:"cites"`
+	} `yaml:"expect" json:"expect"`
 	trace *trace.Trace
 }
 

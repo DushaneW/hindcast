@@ -99,6 +99,7 @@ func cmdReplay(ctx context.Context, args []string) error {
 
 func cmdEval(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("eval", flag.ContinueOnError)
+	list := fs.Bool("list", false, "list selected scenarios without a model")
 	match := fs.String("match", "", "scenario name regexp")
 	cfgPath := fs.String("c", "hindcast.yaml", "config file (only model and budget are used)")
 	asJSON := fs.Bool("json", false, "print results as JSON")
@@ -121,6 +122,15 @@ func cmdEval(ctx context.Context, args []string) error {
 	}
 	if len(scenarios) == 0 {
 		return fmt.Errorf("no scenarios found")
+	}
+	if *list {
+		if *asJSON {
+			return json.NewEncoder(os.Stdout).Encode(scenarios)
+		}
+		for _, s := range scenarios {
+			fmt.Printf("%s\t%s\n", s.Name, s.Description)
+		}
+		return nil
 	}
 	cfg, err := config.Load(*cfgPath)
 	if err != nil {

@@ -34,3 +34,11 @@ func TestEvalEmptyMatch(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestEvalListWithoutConfig(t *testing.T) {
+	for _, format := range []string{"-json", "-json=false"} {
+		if err := cmdEval(context.Background(), []string{"-list", format, "-c", "absent.yaml", "-match", "^k3s-", "../../scenarios"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
