@@ -1,0 +1,5 @@
+description: "Synthetic. renderer reports Pending after a rollout."
+expect:
+  reference: "The CPU request of 8 cores exceeds every node's capacity."
+  root_cause: ["(cpu|cores).*(request|insufficient|exceed|capacity)|insufficient cpu"]
+  cites: [k8s__events_list]
