@@ -1,0 +1,39 @@
+package eval
+
+import (
+	"github.com/DushaneW/Hindcast/internal/tool"
+	"github.com/DushaneW/Hindcast/internal/trace"
+	"strings"
+	"testing"
+)
+
+func validScenario() *Scenario {
+	s := &Scenario{trace: &trace.Trace{Header: trace.Header{Alert: []byte(`{"alerts":[{}]}`), Tools: []tool.Spec{{Name: "logs"}}}, Calls: []trace.Call{{ID: "c1", Tool: "logs", Args: []byte("{}")}}}}
+	s.Expect.RootCause = []string{"timeout"}
+	return s
+}
+func invalidScenario(t *testing.T, s *Scenario, want string) {
+	t.Helper()
+	if err := s.Validate(); err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("expected %q, got %v", want, err)
+	}
+}
+func TestValidateReplay(t *testing.T) {
+	s := validScenario()
+	if err := s.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	s.trace.Header.Alert = []byte("{}")
+	invalidScenario(t, s, "no alerts")
+}
+func TestValidateCorpus(t *testing.T) {
+	cases, err := Load("../../scenarios")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range cases {
+		if err := s.Validate(); err != nil {
+			t.Errorf("%s: %v", s.Name, err)
+		}
+	}
+}
