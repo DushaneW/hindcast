@@ -128,3 +128,13 @@ func TestRejectMissingReport(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestRejectDuplicateReport(t *testing.T) {
+	_, err := Read(strings.NewReader(`{"type":"header","version":1,"alert":{}}
+{"type":"report","report":{}}
+{"type":"report","report":{}}
+`))
+	if err == nil || !strings.Contains(err.Error(), "second report") {
+		t.Fatalf("got %v", err)
+	}
+}

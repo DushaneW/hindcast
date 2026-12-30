@@ -162,6 +162,9 @@ func Read(r io.Reader) (*Trace, error) {
 			if len(rec.Report) == 0 || bytes.Equal(rec.Report, []byte("null")) {
 				return nil, fmt.Errorf("line %d: missing report", line)
 			}
+			if tr.Report != nil {
+				return nil, fmt.Errorf("line %d: second report", line)
+			}
 			tr.Report = rec.Report
 		default:
 			return nil, fmt.Errorf("line %d: unknown record type %q", line, rec.Type)
