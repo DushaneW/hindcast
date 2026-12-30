@@ -1,0 +1,5 @@
+description: "Synthetic. mailer reports ContainerCreating after a rollout."
+expect:
+  reference: "The missing ConfigMap mailer-v2 prevents the settings volume from mounting."
+  root_cause: ["(missing|renamed|absent).*config.?map|config.?map.*(not found|missing|rename|does not exist)"]
+  cites: [k8s__events_list]
