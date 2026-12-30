@@ -76,3 +76,10 @@ func TestInspectFailed(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+func TestInspectTool(t *testing.T) {
+	s := summaryText(t, "-timeline", "-tool", "metrics")
+	if !strings.Contains(s, "calls 1 ") || strings.Contains(s, `"c3"`) {
+		t.Fatal(s)
+	}
+}

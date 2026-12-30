@@ -37,6 +37,7 @@ func inspect(args []string, out io.Writer) error {
 	asJSON := fs.Bool("json", false, "print machine-readable metadata")
 	timeline := fs.Bool("timeline", false, "include calls in record order")
 	failedOnly := fs.Bool("failed", false, "only include failed calls")
+	toolName := fs.String("tool", "", "only include calls to this exact tool")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -57,6 +58,9 @@ func inspect(args []string, out io.Writer) error {
 	for _, c := range tr.Calls {
 		failed := c.Error != "" || c.Result.IsError
 		if *failedOnly && !failed {
+			continue
+		}
+		if *toolName != "" && c.Tool != *toolName {
 			continue
 		}
 		s.Calls++
