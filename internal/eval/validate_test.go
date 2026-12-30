@@ -55,3 +55,9 @@ func TestValidateCitations(t *testing.T) {
 	s.Expect.Cites = []string{"metrics"}
 	invalidScenario(t, s, "lacks recording")
 }
+
+func TestValidateDuration(t *testing.T) {
+	s := validScenario()
+	s.trace.Calls[0].DurationMS = -1
+	invalidScenario(t, s, "negative duration")
+}

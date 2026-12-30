@@ -24,20 +24,22 @@ func (s *Scenario) Validate() error {
 		offered[spec.Name] = true
 	}
 	ids := map[string]bool{}
+	recorded := map[string]bool{}
 	for _, c := range s.trace.Calls {
 		if strings.TrimSpace(c.ID) == "" || ids[c.ID] {
 			return fmt.Errorf("empty or duplicate call ID %q", c.ID)
 		}
+		if c.DurationMS < 0 {
+			return fmt.Errorf("call %s: negative duration", c.ID)
+		}
 		ids[c.ID] = true
+		recorded[c.Tool] = true
 
 		if !offered[c.Tool] {
 			return fmt.Errorf("call %s: unknown tool %q", c.ID, c.Tool)
 		}
 	}
-	recorded := map[string]bool{}
-	for _, c := range s.trace.Calls {
-		recorded[c.Tool] = true
-	}
+
 	for _, name := range s.Expect.Cites {
 		if !recorded[name] {
 			return fmt.Errorf("expected citation lacks recording: %q", name)
