@@ -50,3 +50,9 @@ func TestInspectFailures(t *testing.T) {
 		t.Fatal("bad failures")
 	}
 }
+
+func TestInspectPrefetch(t *testing.T) {
+	if !strings.Contains(summaryText(t), "prefetch 1") {
+		t.Fatal("bad prefetch")
+	}
+}
