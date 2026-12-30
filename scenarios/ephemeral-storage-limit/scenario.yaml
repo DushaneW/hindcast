@@ -1,0 +1,5 @@
+description: "Synthetic. exporter reports Evicted after a rollout."
+expect:
+  reference: "The export exceeds the pod ephemeral storage limit of 1Gi and triggers eviction."
+  root_cause: ["ephemeral.storage.*(limit|exceed|1gi)|exceed.*ephemeral.storage"]
+  cites: [k8s__events_list]
