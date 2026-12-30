@@ -26,3 +26,10 @@ func TestCompareFiles(t *testing.T) {
 		t.Fatal(s, err)
 	}
 }
+
+func TestCompareGate(t *testing.T) {
+	s, err := compareExample(t, "-fail-on-regression")
+	if err != exitError(1) || s == "" {
+		t.Fatal(s, err)
+	}
+}

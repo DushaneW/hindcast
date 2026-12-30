@@ -24,6 +24,7 @@ func readResults(path string) ([]eval.Result, error) {
 }
 func compare(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("compare", flag.ContinueOnError)
+	gate := fs.Bool("fail-on-regression", false, "return status 1 for regressions")
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "usage: hindcast compare [flags] baseline.json candidate.json")
 		fs.PrintDefaults()
@@ -47,10 +48,15 @@ func compare(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	regressed := false
 	for _, c := range changes {
+		regressed = regressed || c.Regression()
 		if _, err := fmt.Fprintf(out, "%q  %s -> %s\n", c.Scenario, c.Before, c.After); err != nil {
 			return err
 		}
+	}
+	if *gate && regressed {
+		return exitError(1)
 	}
 	return nil
 }
