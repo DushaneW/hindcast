@@ -36,6 +36,7 @@ func inspect(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	asJSON := fs.Bool("json", false, "print machine-readable metadata")
 	timeline := fs.Bool("timeline", false, "include calls in record order")
+	failedOnly := fs.Bool("failed", false, "only include failed calls")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -52,13 +53,18 @@ func inspect(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Calls: len(tr.Calls), Report: tr.Report != nil}
+	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Report: tr.Report != nil}
 	for _, c := range tr.Calls {
+		failed := c.Error != "" || c.Result.IsError
+		if *failedOnly && !failed {
+			continue
+		}
+		s.Calls++
 		s.TotalMS += c.DurationMS
 		if c.Prefetch {
 			s.Prefetch++
 		}
-		failed := c.Error != "" || c.Result.IsError
+
 		if *timeline {
 			s.Timeline = append(s.Timeline, callSummary{ID: c.ID, Tool: c.Tool, DurationMS: c.DurationMS, Failed: failed, Prefetch: c.Prefetch})
 		}
