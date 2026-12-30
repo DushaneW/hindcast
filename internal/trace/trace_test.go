@@ -120,3 +120,11 @@ func TestRejectEarlyReport(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestRejectMissingReport(t *testing.T) {
+	_, err := Read(strings.NewReader(`{"type":"header","version":1,"alert":{}}
+{"type":"report","report":null}`))
+	if err == nil || !strings.Contains(err.Error(), "missing report") {
+		t.Fatalf("got %v", err)
+	}
+}

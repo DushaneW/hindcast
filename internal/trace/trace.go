@@ -159,6 +159,9 @@ func Read(r io.Reader) (*Trace, error) {
 			if !sawHeader {
 				return nil, fmt.Errorf("line %d: report before header", line)
 			}
+			if len(rec.Report) == 0 || bytes.Equal(rec.Report, []byte("null")) {
+				return nil, fmt.Errorf("line %d: missing report", line)
+			}
 			tr.Report = rec.Report
 		default:
 			return nil, fmt.Errorf("line %d: unknown record type %q", line, rec.Type)
