@@ -111,3 +111,12 @@ func TestRejectEmptyCall(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestRejectEarlyReport(t *testing.T) {
+	_, err := Read(strings.NewReader(`{"type":"report","report":{}}
+{"type":"header","version":1,"alert":{}}
+`))
+	if err == nil || !strings.Contains(err.Error(), "report before header") {
+		t.Fatalf("got %v", err)
+	}
+}

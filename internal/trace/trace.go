@@ -156,6 +156,9 @@ func Read(r io.Reader) (*Trace, error) {
 			}
 			tr.Calls = append(tr.Calls, *rec.Call)
 		case "report":
+			if !sawHeader {
+				return nil, fmt.Errorf("line %d: report before header", line)
+			}
 			tr.Report = rec.Report
 		default:
 			return nil, fmt.Errorf("line %d: unknown record type %q", line, rec.Type)
