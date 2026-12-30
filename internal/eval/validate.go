@@ -29,10 +29,18 @@ func (s *Scenario) Validate() error {
 			return fmt.Errorf("empty or duplicate call ID %q", c.ID)
 		}
 		ids[c.ID] = true
-	}
-	for _, c := range s.trace.Calls {
+
 		if !offered[c.Tool] {
 			return fmt.Errorf("call %s: unknown tool %q", c.ID, c.Tool)
+		}
+	}
+	recorded := map[string]bool{}
+	for _, c := range s.trace.Calls {
+		recorded[c.Tool] = true
+	}
+	for _, name := range s.Expect.Cites {
+		if !recorded[name] {
+			return fmt.Errorf("expected citation lacks recording: %q", name)
 		}
 	}
 	if _, err := trace.NewReplayer(s.trace); err != nil {

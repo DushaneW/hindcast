@@ -49,3 +49,9 @@ func TestValidateIDs(t *testing.T) {
 	s.trace.Calls = append(s.trace.Calls, s.trace.Calls[0])
 	invalidScenario(t, s, "duplicate call ID")
 }
+
+func TestValidateCitations(t *testing.T) {
+	s := validScenario()
+	s.Expect.Cites = []string{"metrics"}
+	invalidScenario(t, s, "lacks recording")
+}
