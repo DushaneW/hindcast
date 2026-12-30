@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"github.com/DushaneW/Hindcast/internal/alert"
@@ -22,6 +23,7 @@ type traceSummary struct {
 
 func inspect(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
+	asJSON := fs.Bool("json", false, "print machine-readable metadata")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -39,6 +41,9 @@ func inspect(args []string, out io.Writer) error {
 		return err
 	}
 	s := traceSummary{Alert: p.Primary().Name(), Tools: len(tr.Header.Tools), Calls: len(tr.Calls), Report: tr.Report != nil}
+	if *asJSON {
+		return json.NewEncoder(out).Encode(s)
+	}
 	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t\n", s.Alert, s.Tools, s.Calls, s.Report)
 	return err
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,5 +35,12 @@ func summaryText(t *testing.T, args ...string) string {
 func TestInspect(t *testing.T) {
 	if !strings.Contains(summaryText(t), `alert "Lag"  tools 0  calls 3  report false`) {
 		t.Fatal("missing summary")
+	}
+}
+
+func TestInspectJSON(t *testing.T) {
+	var s traceSummary
+	if err := json.Unmarshal([]byte(summaryText(t, "-json")), &s); err != nil || s.Calls != 3 {
+		t.Fatal(s, err)
 	}
 }
