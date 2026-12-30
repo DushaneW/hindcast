@@ -24,7 +24,7 @@ func sampleRecording(t *testing.T) string {
 func summaryText(t *testing.T, args ...string) string {
 	t.Helper()
 	var b strings.Builder
-	if err := inspect(append(args, sampleRecording(t)), &b); err != nil {
+	if err := inspect(append(args, sampleRecording(t)), nil, &b); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(b.String(), "private") {
@@ -88,5 +88,16 @@ func TestInspectSlow(t *testing.T) {
 	s := summaryText(t, "-timeline", "-min-ms", "12")
 	if !strings.Contains(s, "calls 1 ") || strings.Contains(s, `"c3"`) {
 		t.Fatal(s)
+	}
+}
+
+func TestInspectPipe(t *testing.T) {
+	data, err := os.ReadFile(sampleRecording(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	if err := inspect([]string{"-"}, strings.NewReader(string(data)), &b); err != nil || !strings.Contains(b.String(), "calls 3") {
+		t.Fatal(err, b.String())
 	}
 }

@@ -11,7 +11,7 @@ import (
 	"os"
 )
 
-func cmdInspect(_ context.Context, args []string) error { return inspect(args, os.Stdout) }
+func cmdInspect(_ context.Context, args []string) error { return inspect(args, os.Stdin, os.Stdout) }
 
 // Keep arguments, raw results and alert annotations out of the summary.
 type callSummary struct {
@@ -32,14 +32,14 @@ type traceSummary struct {
 	Report   bool          `json:"report"`
 }
 
-func inspect(args []string, out io.Writer) error {
+func inspect(args []string, in io.Reader, out io.Writer) error {
 	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	asJSON := fs.Bool("json", false, "print machine-readable metadata")
 	timeline := fs.Bool("timeline", false, "include calls in record order")
 	failedOnly := fs.Bool("failed", false, "only include failed calls")
 	toolName := fs.String("tool", "", "only include calls to this exact tool")
 	minMS := fs.Int64("min-ms", 0, "minimum call duration in milliseconds")
-	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
+	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl|-"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -47,7 +47,13 @@ func inspect(args []string, out io.Writer) error {
 		fs.Usage()
 		return flag.ErrHelp
 	}
-	tr, err := trace.ReadFile(fs.Arg(0))
+	var tr *trace.Trace
+	var err error
+	if fs.Arg(0) == "-" {
+		tr, err = trace.Read(in)
+	} else {
+		tr, err = trace.ReadFile(fs.Arg(0))
+	}
 	if err != nil {
 		return err
 	}
