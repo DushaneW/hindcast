@@ -73,3 +73,9 @@ func TestValidatePatterns(t *testing.T) {
 	s.Expect.RootCause = []string{" "}
 	invalidScenario(t, s, "blank root")
 }
+
+func TestValidateEmpty(t *testing.T) {
+	s := validScenario()
+	s.trace.Calls = nil
+	invalidScenario(t, s, "no recorded")
+}

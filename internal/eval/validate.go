@@ -26,6 +26,9 @@ func (s *Scenario) Validate() error {
 	}
 	ids := map[string]bool{}
 	recorded := map[string]bool{}
+	if len(s.trace.Calls) == 0 {
+		return fmt.Errorf("no recorded calls")
+	}
 	for _, c := range s.trace.Calls {
 		if strings.TrimSpace(c.ID) == "" || ids[c.ID] {
 			return fmt.Errorf("empty or duplicate call ID %q", c.ID)
