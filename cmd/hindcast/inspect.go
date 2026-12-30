@@ -14,19 +14,28 @@ import (
 func cmdInspect(_ context.Context, args []string) error { return inspect(args, os.Stdout) }
 
 // Keep arguments, raw results and alert annotations out of the summary.
+type callSummary struct {
+	ID         string `json:"id"`
+	Tool       string `json:"tool"`
+	DurationMS int64  `json:"duration_ms"`
+	Failed     bool   `json:"failed"`
+	Prefetch   bool   `json:"prefetch"`
+}
 type traceSummary struct {
-	TotalMS  int64  `json:"sum_ms"`
-	Prefetch int64  `json:"prefetch"`
-	Failures int64  `json:"failures"`
-	Alert    string `json:"alert"`
-	Tools    int    `json:"tools"`
-	Calls    int    `json:"calls"`
-	Report   bool   `json:"report"`
+	Timeline []callSummary `json:"timeline,omitempty"`
+	TotalMS  int64         `json:"sum_ms"`
+	Prefetch int64         `json:"prefetch"`
+	Failures int64         `json:"failures"`
+	Alert    string        `json:"alert"`
+	Tools    int           `json:"tools"`
+	Calls    int           `json:"calls"`
+	Report   bool          `json:"report"`
 }
 
 func inspect(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	asJSON := fs.Bool("json", false, "print machine-readable metadata")
+	timeline := fs.Bool("timeline", false, "include calls in record order")
 	fs.Usage = func() { fmt.Fprintln(fs.Output(), "usage: hindcast inspect [flags] trace.jsonl"); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -49,7 +58,11 @@ func inspect(args []string, out io.Writer) error {
 		if c.Prefetch {
 			s.Prefetch++
 		}
-		if c.Error != "" || c.Result.IsError {
+		failed := c.Error != "" || c.Result.IsError
+		if *timeline {
+			s.Timeline = append(s.Timeline, callSummary{ID: c.ID, Tool: c.Tool, DurationMS: c.DurationMS, Failed: failed, Prefetch: c.Prefetch})
+		}
+		if failed {
 			s.Failures++
 		}
 	}
@@ -57,5 +70,11 @@ func inspect(args []string, out io.Writer) error {
 		return json.NewEncoder(out).Encode(s)
 	}
 	_, err = fmt.Fprintf(out, "alert %q  tools %d  calls %d  report %t  failures %d  prefetch %d  sum_ms %d\n", s.Alert, s.Tools, s.Calls, s.Report, s.Failures, s.Prefetch, s.TotalMS)
+	for _, c := range s.Timeline {
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(out, "%q  %q  %dms  failed=%t  prefetch=%t\n", c.ID, c.Tool, c.DurationMS, c.Failed, c.Prefetch)
+	}
 	return err
 }

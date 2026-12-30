@@ -62,3 +62,10 @@ func TestInspectTotalMS(t *testing.T) {
 		t.Fatal("bad sum_ms")
 	}
 }
+
+func TestInspectTimeline(t *testing.T) {
+	s := summaryText(t, "-timeline")
+	if !strings.Contains(s, `"c1"  "logs"  7ms  failed=true  prefetch=true`) || !strings.Contains(s, `"c3"`) {
+		t.Fatal(s)
+	}
+}
