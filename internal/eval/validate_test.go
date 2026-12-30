@@ -37,3 +37,9 @@ func TestValidateCorpus(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateTools(t *testing.T) {
+	s := validScenario()
+	s.trace.Calls[0].Tool = "metrics"
+	invalidScenario(t, s, "unknown tool")
+}
