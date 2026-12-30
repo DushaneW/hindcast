@@ -237,10 +237,54 @@ Know what the grades mean:
 - When a replayed model calls a tool with arguments that were not recorded,
   it is told which argument sets were. That keeps replay usable across
   models, but it makes eval easier than the live task.
-- Three of the four shipped scenarios are hand-written and synthetic;
+- Thirteen of the fourteen shipped scenarios are synthetic;
   `k3s-sandbox-failure` was recorded from a live cluster. They test the
   pipeline, not model quality. Real, anonymised traces are the most useful
   contribution this project can get.
+
+### Offline analysis
+
+These commands work without a config file, model credentials or live MCP servers.
+
+```sh
+hindcast check scenarios/
+hindcast eval -list -match '^(missing-|node-)' scenarios/
+hindcast inspect -timeline scenarios/k3s-sandbox-failure/trace.jsonl
+hindcast inspect -json -tool k8s__events_list scenarios/node-taint/trace.jsonl
+```
+
+Use `check -match REGEXP` to validate a subset. Both `check` and `eval` apply
+the case-sensitive regexp to directory names before loading files. Empty
+selections fail. Run `check` explicitly to catch duplicate call IDs, unknown
+tools, missing citation recordings and invalid replay inputs. It stops at
+the first error. A trace can omit the final report.
+
+`inspect` accepts `-` for standard input. Combine `-failed`, `-tool NAME` and
+`-min-ms N` to narrow the call counts and timeline. The alert name, number
+of offered tools and report presence describe the entire trace. The timeline
+uses file order, so concurrent calls may appear out of ID order. `sum_ms`
+adds durations across matching calls, including any overlap. Output omits
+arguments, results and report text. Review names and IDs before sharing.
+
+### Compare evaluations
+
+Save the output of two model runs over the same selection. These first two
+commands require configured models and can incur provider charges. An eval
+with failing cases still writes results and returns status 1.
+
+```sh
+hindcast eval -json -c baseline.yaml -match '^node-' scenarios/ > before.json
+hindcast eval -json -c candidate.yaml -match '^node-' scenarios/ > after.json
+hindcast compare -changed -fail-on-regression before.json after.json
+```
+
+Comparison runs offline and joins results by scenario name. Outcomes are
+`pass`, `fail`, `error` and `missing`. Use `-changed` to hide identical
+outcomes or `-json` to export the comparison. The optional gate returns 1
+for a lost pass, a removed scenario or a change from failure to execution
+error. Newly added cases appear without triggering the gate. Invalid input
+also returns 1 with a diagnostic on stderr. Keep full eval exports private
+because they can contain investigation reports.
 
 ## Safety
 
