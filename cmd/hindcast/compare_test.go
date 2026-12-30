@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -37,6 +38,13 @@ func TestCompareGate(t *testing.T) {
 func TestCompareChanged(t *testing.T) {
 	s, err := compareExample(t, "-changed")
 	if err != nil || strings.Contains(s, "db") || !strings.Contains(s, "api") {
+		t.Fatal(s, err)
+	}
+}
+
+func TestCompareJSON(t *testing.T) {
+	s, err := compareExample(t, "-json", "-changed", "-fail-on-regression")
+	if err != exitError(1) || !json.Valid([]byte(s)) || strings.Contains(s, "db") {
 		t.Fatal(s, err)
 	}
 }
