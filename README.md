@@ -188,7 +188,7 @@ receivers:
   running, or within `-cooldown` (default 1h) after it finished, are
   acknowledged and dropped.
 - At most `-workers` investigations run at once (default 2). When the queue is
-  full the server answers 503 and Alertmanager retries.
+  full the server answers 503 and Alertmanager retrie
 - Without `HINDCAST_WEBHOOK_TOKEN`, anyone who can reach the port can start an
   investigation; the server warns about this at startup.
 
